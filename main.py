@@ -48,10 +48,7 @@ class CurrencyConverterApp(tk.Tk):
 
         ttk.Label(self, text="Целевая валюта:").pack(pady=5)
         self.target_entry = ttk.Combobox(
-            self,
-            textvariable=self.target_var,
-            values=["USD", "EUR"],
-            state="readonly"
+            self, textvariable=self.target_var, values=["USD", "EUR"], state="readonly"
         )
         self.target_entry.pack()
 
@@ -88,13 +85,17 @@ class CurrencyConverterApp(tk.Tk):
             if self.is_loan_invalid(months, "Срок кредита должен быть больше 0"):
                 return
 
-            if self.is_loan_invalid(annual_interest, "Процентная ставка должна быть больше 0"):
+            if self.is_loan_invalid(
+                annual_interest, "Процентная ставка должна быть больше 0"
+            ):
                 return
 
             monthly_rate = annual_interest / 100 / 12
 
             monthly_payment = (
-                loan * monthly_rate * (1 + monthly_rate) ** months
+                loan
+                * monthly_rate
+                * (1 + monthly_rate) ** months
                 / ((1 + monthly_rate) ** months - 1)
             )
 
@@ -109,9 +110,7 @@ class CurrencyConverterApp(tk.Tk):
             self.loan_sum_label.config(
                 text=f"Сумма всех платежей: {total_payment:.2f} RUB"
             )
-            self.interest_label.config(
-                text=f"Начисленные проценты: {interest:.2f} RUB"
-            )
+            self.interest_label.config(text=f"Начисленные проценты: {interest:.2f} RUB")
 
             self.log("Кредит рассчитан")
 
@@ -129,19 +128,22 @@ class CurrencyConverterApp(tk.Tk):
             self.log("Выберите целевую валюту")
             return
 
-        rate = get_saved_rate(target_currency)
+        try:
+            rate = get_saved_rate(target_currency)
 
-        if rate is None or rate <= 0:
-            self.log("Курс валюты не найден. Обновите курсы.")
-            return
+            if rate is None or rate <= 0:
+                self.log("Курс валюты не найден. Обновите курсы.")
+                return
 
-        converted = self.monthly_payment / rate
+            converted = self.monthly_payment / rate
 
-        self.result_label.config(
-            text=f"Результат: {converted:.2f} {target_currency}"
-        )
+            self.result_label.config(
+                text=f"Результат: {converted:.2f} {target_currency}"
+            )
 
-        self.log(f"Конвертация в {target_currency} выполнена")
+            self.log(f"Конвертация в {target_currency} выполнена")
+        except Exception as e:
+            self.log(f"Ошибка конвертации: {e}")
 
     def update_db(self):
         try:
